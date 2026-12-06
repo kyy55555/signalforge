@@ -19,6 +19,31 @@ An early-stage personal project for researching user-defined strategies on OKX U
 - **Persistence and recovery:** atomically saved local state; new entries pause after restart while saved simulated positions remain available for monitoring.
 - **Automated validation:** 27 Node.js tests and a GitHub Actions workflow configured for Node.js 22 and 24. Local checks currently pass; a configured workflow is not itself proof of a successful hosted run.
 
+## Python research toolkit
+
+Alongside the JavaScript engine, the repository includes a Python toolkit for scanning markets and testing whether a signal has any predictive value before it is used in a strategy.
+
+### Market scanner (`scanner/scanner.py`)
+
+- Fetches daily candles for OKX USDT perpetual swaps through ccxt. The universe is either a user-maintained watchlist (`scanner/watchlist.txt`) or every swap above a 24-hour turnover threshold (default 50M USDT).
+- Flags four conditions per instrument: a close above the prior 20-day high while above MA20 (breakout), a close below the prior 20-day low while below MA20 (breakdown), and bullish or bearish EMA 10/20/50 alignment. Instruments with both a breakout and a matching alignment are reported as strong long or strong short.
+- Runs every four hours, appends each signal with a timestamp to a local CSV for later forward-return analysis, and sends a summary through the Telegram Bot API. Credentials are read from environment variables and are never stored in the repository.
+- An unknown instrument is skipped on its own; any other failure is reported instead of silently producing an empty scan.
+
+### Signal research (`research/signal_forward_returns.py`)
+
+A walk-forward test of the EMA alignment signal on BTC-USDT perpetual daily candles. On each day *t*, the signal is computed only from closes up to *t* (no look-ahead) and is paired with the close-to-close return from *t* to *t+1*.
+
+First result (about 200 evaluated days ending December 2026): 39 bullish-alignment days, mean next-day return +0.04%, hit rate 49%. On this sample there is no evidence that the signal predicts next-day direction; before fees it is indistinguishable from a coin flip. Next steps are a no-signal baseline, longer holding periods (3 and 5 days), more instruments, and combined breakout + alignment signals.
+
+### Run
+
+```sh
+pip install -r requirements.txt
+python research/signal_forward_returns.py
+python scanner/scanner.py   # requires TELEGRAM_TOKEN and TELEGRAM_CHAT_ID in .env
+```
+
 ## Technology
 
 | Area | Current implementation |
@@ -121,6 +146,8 @@ signalforge/
 ├── examples/research-demo.mjs # Reproducible synthetic demonstration
 ├── test/                     # Engine and execution-safety tests
 ├── docs/                     # Architecture and CV wording
+├── scanner/                  # Python market scanner and watchlist
+├── research/                 # Python signal forward-return studies
 └── .github/workflows/test.yml # Repeatable checks on Node.js 22 and 24
 ```
 

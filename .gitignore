@@ -8,3 +8,8 @@ node_modules/
 .openai/
 artifacts/
 *.tar.gz
+
+__pycache__/
+.venv/
+scanner/scan_log.csv
+.idea/
