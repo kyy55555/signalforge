@@ -13,3 +13,4 @@ __pycache__/
 .venv/
 scanner/scan_log.csv
 .idea/
+data/
