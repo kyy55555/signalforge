@@ -1,11 +1,26 @@
-# 我关注的品种
+# 加密币
 BTC
 ETH
+
+# 美股
 NVDA
+MU
 QQQ
-SPCX
-ANTHROPIC
+TSLA
+GOOGL
+INTC
+AMD
+AAPL
+MRVL
+SPY
+
+# 商品
 XAU
-SNDK
+XAG
 CL
-SKHYNIX
+
+# 新上市、历史太短，只看不回测（想看就把前面的 # 删掉）
+# SNDK
+# CRCL
+# CRWV
+# NBIS
